@@ -22,6 +22,8 @@ int ch1 = 45;   // Variable to store value of ch
 
 ezButton toggleSwitch(33);
 
+int prevSwitchState = -1;
+
 
 
 
@@ -87,6 +89,9 @@ void setup() {
   esp_wifi_deinit();
   esp_wifi_disconnect();
   toggleSwitch.setDebounceTime(50);
+  toggleSwitch.loop();
+  Serial.print("Boot mode: ");
+  Serial.println(toggleSwitch.getState() == HIGH ? "Sweep Mode" : "Random Mode");
 
   initHP();
   initSP();
@@ -139,6 +144,11 @@ void loop() {
 
   int state = toggleSwitch.getState();
 
+  if (state != prevSwitchState) {
+    prevSwitchState = state;
+    Serial.print("Mode changed: ");
+    Serial.println(state == HIGH ? "Sweep Mode" : "Random Mode");
+  }
 
   if (state == HIGH)
     two();
