@@ -13,6 +13,8 @@ unsigned int flag = 0;
 
 ezButton toggleSwitch(33);
 
+int prevSwitchState = -1;
+
 
 void setup(void) {
   esp_bt_controller_deinit();
@@ -20,6 +22,9 @@ void setup(void) {
   esp_wifi_deinit();
   Serial.begin(115200);
   toggleSwitch.setDebounceTime(50);
+  toggleSwitch.loop();
+  Serial.print("Boot mode: ");
+  Serial.println(toggleSwitch.getState() == HIGH ? "Hop Mode" : "Sweep Mode");
   initHP();
 }
 void initHP() {
@@ -87,6 +92,11 @@ void loop(void) {
 
   int state = toggleSwitch.getState();
 
+  if (state != prevSwitchState) {
+    prevSwitchState = state;
+    Serial.print("Mode changed: ");
+    Serial.println(state == HIGH ? "Hop Mode" : "Sweep Mode");
+  }
 
   if (state == HIGH)
     two();
